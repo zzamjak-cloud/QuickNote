@@ -62,6 +62,9 @@ import { BookmarkBlock } from "../../lib/tiptapExtensions/bookmarkBlock";
 import { LucideInlineIcon } from "../../lib/tiptapExtensions/lucideInlineIcon";
 import { ImageInlineIcon } from "../../lib/tiptapExtensions/imageInlineIcon";
 import { DateInline } from "../../lib/tiptapExtensions/dateInline";
+import { MathBlock } from "../../lib/tiptapExtensions/mathBlock";
+import { MathInline } from "../../lib/tiptapExtensions/mathInline";
+import { MathShortcuts } from "../../lib/tiptapExtensions/mathShortcuts";
 import { FileBlock } from "../../lib/tiptapExtensions/fileBlock";
 import { BlockBackground } from "../../lib/tiptapExtensions/blockBackground";
 import UniqueID from "@tiptap/extension-unique-id";
@@ -199,6 +202,8 @@ export function buildEditorExtensions({
       LucideInlineIcon,
       ImageInlineIcon,
       DateInline,
+      MathBlock,
+      MathInline,
       BlockBackground,
       SlashCommand.configure({
         suggestion: {
@@ -223,6 +228,7 @@ export function buildEditorExtensions({
       }),
       Indentation,
       InlineCodeShortcut,
+      MathShortcuts,
       ArrowShortcuts,
       BracketAutoClose,
       UniqueID.configure({

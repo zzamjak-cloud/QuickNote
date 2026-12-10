@@ -1520,3 +1520,19 @@ li [data-indent] { margin-left: 0; }
 .qn-collab-selection {
   border-radius: 2px;
 }
+
+/* 수학 수식(KaTeX) 스타일 — 블록/인라인 공통 */
+.qn-math-block .katex-display {
+  margin: 0;
+  padding: 0.15rem 0;
+}
+.qn-math-block .katex {
+  font-size: 1.15em;
+}
+.qn-math-inline .katex {
+  font-size: 1.02em;
+}
+.qn-math-rendered .katex-error {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85em;
+}

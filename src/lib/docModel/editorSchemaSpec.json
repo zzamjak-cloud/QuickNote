@@ -10,6 +10,7 @@
     "listItem",
     "taskItem",
     "codeBlock",
+    "mathBlock",
     "blockquote",
     "horizontalRule",
     "pageLink",
@@ -944,6 +945,36 @@
         "value": {
           "hasDefault": true,
           "default": "2000-01-01"
+        }
+      }
+    },
+    {
+      "name": "mathBlock",
+      "group": "block",
+      "atom": true,
+      "selectable": true,
+      "draggable": true,
+      "attrs": {
+        "id": {
+          "hasDefault": true,
+          "default": null
+        },
+        "latex": {
+          "hasDefault": true,
+          "default": ""
+        }
+      }
+    },
+    {
+      "name": "mathInline",
+      "group": "inline",
+      "inline": true,
+      "atom": true,
+      "selectable": true,
+      "attrs": {
+        "latex": {
+          "hasDefault": true,
+          "default": ""
         }
       }
     }

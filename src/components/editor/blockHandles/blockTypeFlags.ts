@@ -102,6 +102,7 @@ export function computeBlockTypeFlags(hover: HoverInfo | null, editor: Editor | 
       "flowchartBlock",
       "dropdownMenuBlock",
       "galleryBlock",
+      "mathBlock",
     ].includes(
       hover.node.type.name,
     );

@@ -17,14 +17,13 @@ import { ensureBlockId } from "../../lib/comments/ensureBlockId";
 import { useMemberStore } from "../../store/memberStore";
 import { useUiStore } from "../../store/uiStore";
 import { stripMemberPrefix } from "../../lib/tiptapExtensions/mentionKind";
-
-type Range = { from: number; to: number };
+import type { MentionModalRange } from "../../lib/editor/mentionTrigger";
 
 type Props = {
   open: boolean;
   onClose: () => void;
   editor: Editor | null;
-  range: Range | null;
+  range: MentionModalRange | null;
 };
 
 /** 페이지·구성원 통합 멘션 후보를 검색하는 훅. */
@@ -147,11 +146,39 @@ export function MentionSearchModal({ open, onClose, editor, range }: Props) {
     [editor, range, onClose],
   );
 
+  const closeAndFocusEditor = useCallback(() => {
+    const restorePos = range?.to;
+    onClose();
+    if (!editor || editor.isDestroyed) return;
+    window.setTimeout(() => {
+      if (editor.isDestroyed) return;
+      if (typeof restorePos === "number") {
+        const clamped = Math.max(0, Math.min(restorePos, editor.state.doc.content.size));
+        editor.chain().focus().setTextSelection(clamped).run();
+      } else {
+        editor.commands.focus();
+      }
+    }, 0);
+  }, [editor, onClose, range]);
+
   const onKeyDown = useCallback(
     (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        onClose();
+        closeAndFocusEditor();
+        return;
+      }
+      // '@' 키로 연 직후 검색어가 비어 있는 상태에서 '@'를 한 번 더 누르면 문자 그대로 유지하고 닫는다.
+      if (
+        e.key === "@" &&
+        query === "" &&
+        range?.insertedAt &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey
+      ) {
+        e.preventDefault();
+        closeAndFocusEditor();
         return;
       }
       if (combined.length === 0) return;
@@ -171,7 +198,7 @@ export function MentionSearchModal({ open, onClose, editor, range }: Props) {
         if (it) insert(it);
       }
     },
-    [combined, selected, insert, onClose],
+    [combined, selected, insert, closeAndFocusEditor, query, range],
   );
 
   if (!open) return null;
@@ -190,7 +217,7 @@ export function MentionSearchModal({ open, onClose, editor, range }: Props) {
       aria-modal="true"
       aria-labelledby="qn-mention-search-title"
       onMouseDown={(ev) => {
-        if (ev.target === ev.currentTarget) onClose();
+        if (ev.target === ev.currentTarget) closeAndFocusEditor();
       }}
     >
       <div
@@ -240,9 +267,22 @@ export function MentionSearchModal({ open, onClose, editor, range }: Props) {
             ))
           )}
         </div>
-        <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-          ↑↓ 선택 · Enter 삽입 · Esc 닫기
-        </p>
+        <div className="flex items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
+          <p>
+            ↑↓ 선택 · Enter 삽입 · Esc 닫기
+            {range?.insertedAt ? " (@ 유지)" : ""}
+          </p>
+          {range?.insertedAt ? (
+            <button
+              type="button"
+              onClick={closeAndFocusEditor}
+              className="shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+              title="멘션 대신 '@' 문자를 그대로 입력합니다 (Esc 또는 @ 재입력)"
+            >
+              @ 그대로 입력
+            </button>
+          ) : null}
+        </div>
       </div>
     </div>
   );

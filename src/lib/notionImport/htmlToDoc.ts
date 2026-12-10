@@ -360,6 +360,11 @@ function blocksFromContainerChildren(
         out.push(calloutFromFigure(node, options));
         return;
       }
+      if (tag === "figure" && node.classList.contains("equation")) {
+        const latex = extractLatexFromEquationElement(node);
+        out.push({ type: "mathBlock", attrs: { latex } });
+        return;
+      }
       if (tag === "figure" && node.classList.contains("link-to-page")) {
         const anchor = node.querySelector("a[href]");
         const pageMention = anchor instanceof HTMLElement
@@ -781,6 +786,15 @@ function tableFromElement(table: HTMLElement): JSONContent {
   };
 }
 
+/** 노션 HTML export 의 equation/katex 요소에서 LaTeX 원문을 추출한다. */
+function extractLatexFromEquationElement(el: HTMLElement): string {
+  const attrLatex = el.getAttribute("data-latex");
+  if (attrLatex != null) return attrLatex.trim();
+  const annotation = el.querySelector('annotation[encoding="application/x-tex"]');
+  if (annotation?.textContent) return annotation.textContent.trim();
+  return (el.textContent ?? "").trim();
+}
+
 function inlineFromNode(node: Node, inheritedColor: string | null, inheritedMarks: NonNullable<JSONContent["marks"]>, options?: HtmlToDocOptions): JSONContent[] {
   if (node.nodeType === Node.TEXT_NODE) {
     const raw = node.textContent ?? "";
@@ -810,6 +824,15 @@ function inlineFromNode(node: Node, inheritedColor: string | null, inheritedMark
   let nextMarks: NonNullable<JSONContent["marks"]> = [...inheritedMarks];
   const tag = node.tagName.toLowerCase();
   if (tag === "br") return [{ type: "hardBreak" }];
+  if (
+    tag === "span" &&
+    (node.classList.contains("equation") ||
+      node.classList.contains("katex") ||
+      node.hasAttribute("data-math-inline"))
+  ) {
+    const latex = extractLatexFromEquationElement(node);
+    return [{ type: "mathInline", attrs: { latex } }];
+  }
   if (tag === "img") {
     const isStaticIcon = node.classList.contains("notion-static-icon") || node.classList.contains("icon");
     if (isStaticIcon) {
@@ -1122,6 +1145,13 @@ function notionHtmlToDocInternal(html: string | Document, options?: HtmlToDocOpt
     }
     if (tag === "figure" && el.classList.contains("callout")) {
       blocks.push(calloutFromFigure(el, options));
+      continue;
+    }
+    if (tag === "figure" && el.classList.contains("equation")) {
+      blocks.push({
+        type: "mathBlock",
+        attrs: { latex: extractLatexFromEquationElement(el) },
+      });
       continue;
     }
     if (tag === "figure" && el.classList.contains("link-to-page")) {

@@ -194,8 +194,10 @@ function parseInlineContent(text: string): JSONContent[] {
     const link = rest.match(/\[([^\]]+)\]\(([^)]+)\)/);
     const bold = rest.match(/\*\*([^*]+)\*\*/);
     const code = rest.match(/`([^`]+)`/);
+    const doubleMath = rest.match(/\$\$([^\n$]+)\$\$/);
+    const singleMath = rest.match(/(^|[^\\$\p{L}\p{N}])\$([^\s$\n](?:[^$\n]*[^\s$\n])?)\$(?!\d)/u);
     const italic = rest.match(/\*([^*]+)\*/);
-    const candidates = [spanColor, fontColor, link, bold, code, italic]
+    const candidates = [spanColor, fontColor, link, bold, code, doubleMath, singleMath, italic]
       .filter((m): m is RegExpMatchArray => Boolean(m))
       .map((m) => ({ match: m, index: m.index ?? Number.MAX_SAFE_INTEGER }))
       .sort((a, b) => a.index - b.index);
@@ -260,6 +262,18 @@ function parseInlineContent(text: string): JSONContent[] {
         text: code?.[1] ?? "",
         marks: [{ type: "code" }],
       });
+    } else if (match === doubleMath) {
+      const latex = (doubleMath?.[1] ?? "").trim();
+      if (latex) {
+        tokens.push({ type: "mathInline", attrs: { latex } });
+      }
+    } else if (match === singleMath) {
+      const lead = singleMath?.[1] ?? "";
+      const latex = (singleMath?.[2] ?? "").trim();
+      if (lead) pushText(tokens, lead);
+      if (latex) {
+        tokens.push({ type: "mathInline", attrs: { latex } });
+      }
     } else if (match === italic) {
       tokens.push({
         type: "text",
@@ -441,6 +455,36 @@ export function notionMarkdownToDoc(markdown: string, options?: { pageTitle?: st
       continue;
     }
 
+    // 블록 수식: 한 줄 $$...$$ 또는 여러 줄 $$\n...\n$$
+    const trimmedLine = line.trim();
+    if (trimmedLine.startsWith("$$")) {
+      const singleLineMatch = /^\$\$(.+)\$\$$/.exec(trimmedLine);
+      if (singleLineMatch && singleLineMatch[1]?.trim()) {
+        content.push({
+          type: "mathBlock",
+          attrs: { latex: singleLineMatch[1].trim() },
+        });
+        i += 1;
+        continue;
+      }
+      if (trimmedLine === "$$") {
+        i += 1;
+        const mathLines: string[] = [];
+        while (i < lines.length) {
+          const mathLine = lines[i] ?? "";
+          if (mathLine.trim() === "$$") break;
+          mathLines.push(mathLine);
+          i += 1;
+        }
+        if (i < lines.length) i += 1;
+        content.push({
+          type: "mathBlock",
+          attrs: { latex: mathLines.join("\n").trim() },
+        });
+        continue;
+      }
+    }
+
     if (line.toLowerCase().startsWith("<aside")) {
       const asideLines: string[] = [line];
       i += 1;
@@ -513,6 +557,7 @@ export function notionMarkdownToDoc(markdown: string, options?: { pageTitle?: st
       if (/^(#{1,6})\s+/.test(cur)) break;
       if (/^(-{3,}|\*{3,}|_{3,})$/.test(cur.trim())) break;
       if (cur.trimStart().startsWith("```")) break;
+      if (cur.trim() === "$$" || /^\$\$(.+)\$\$$/.test(cur.trim())) break;
       if (cur.trimStart().startsWith(">")) break;
       if (/^-\s+/.test(cur.trimStart())) break;
       if (/^\d+\.\s+/.test(cur.trimStart())) break;

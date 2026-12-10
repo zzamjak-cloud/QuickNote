@@ -7,6 +7,7 @@ const UNIQUE_ID_EXCLUDED_NODE_TYPES = new Set([
   "image",
   "lucideInlineIcon",
   "imageInlineIcon",
+  "mathInline",
   "mention",
   "youtube",
 ]);

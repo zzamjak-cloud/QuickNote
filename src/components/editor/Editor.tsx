@@ -98,6 +98,10 @@ import {
 import { registerEditorForPage } from "../../lib/editor/editorByPageRegistry";
 import { PageCommentBar, PAGE_COMMENT_SENTINEL } from "../comments/PageCommentBar";
 import { MentionSearchModal } from "./MentionSearchModal";
+import {
+  handleAtKeyForMentionModal,
+  type MentionModalRange,
+} from "../../lib/editor/mentionTrigger";
 import type { EditorView as PmEditorView } from "@tiptap/pm/view";
 import {
   isFullPageDatabaseDoc,
@@ -319,10 +323,7 @@ function EditorInner({
     deleteCustomIcon: deleteEmojiCustomIcon,
   } = useCustomIconUpload({ onMessage: (msg) => setSimpleAlert(msg) });
   /** @ 키로 멘션 검색 모달 — 인라인 제안과 분리 */
-  const [mentionRange, setMentionRange] = useState<{
-    from: number;
-    to: number;
-  } | null>(null);
+  const [mentionRange, setMentionRange] = useState<MentionModalRange | null>(null);
 
   const editorScrollHostRef = useRef<HTMLDivElement | null>(null);
 
@@ -363,24 +364,8 @@ function EditorInner({
   }, [setBlockDropIndicator]);
 
   const handleAtOpenMention = useCallback(
-    (view: PmEditorView, event: KeyboardEvent) => {
-      if (
-        event.key !== "@" ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.altKey
-      ) {
-        return false;
-      }
-      const { $from } = view.state.selection;
-      for (let d = $from.depth; d > 0; d--) {
-        if ($from.node(d).type.name === "codeBlock") return false;
-      }
-      event.preventDefault();
-      const { from, to } = view.state.selection;
-      setMentionRange({ from, to });
-      return true;
-    },
+    (view: PmEditorView, event: KeyboardEvent) =>
+      handleAtKeyForMentionModal(view, event, setMentionRange),
     [setMentionRange],
   );
 

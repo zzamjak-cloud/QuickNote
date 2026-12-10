@@ -75,6 +75,8 @@ export const ATTR_TAG_SPECS: AttrTagSpec[] = [
   { tag: "inline-image", nodeType: "imageInlineIcon", inline: true, attrs: { src: str(null) } },
   // 기본값이 "오늘"(동적)이므로 항상 직렬화한다
   { tag: "date", nodeType: "dateInline", inline: true, attrs: { value: str(undefined) } },
+  { tag: "math-block", nodeType: "mathBlock", inline: false, attrs: { latex: str("") } },
+  { tag: "math", nodeType: "mathInline", inline: true, attrs: { latex: str("") } },
 ];
 
 export const ATTR_TAG_BY_TYPE = new Map(ATTR_TAG_SPECS.map((s) => [s.nodeType, s]));

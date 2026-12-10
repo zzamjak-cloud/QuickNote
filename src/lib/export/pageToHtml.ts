@@ -38,6 +38,10 @@ function inlineToHtml(node: JSONContent): string {
     const href = (node.attrs?.href as string) ?? "";
     return href ? `<a href="${escapeHtml(href)}">${label}</a>` : label;
   }
+  if (node.type === "mathInline") {
+    const latex = (node.attrs?.latex as string) ?? "";
+    return `<span class="equation" data-math-inline="" data-latex="${escapeHtml(latex)}">${escapeHtml(latex)}</span>`;
+  }
   return "";
 }
 
@@ -75,6 +79,10 @@ function nodeToHtml(node: JSONContent, depth = 0, options?: PageHtmlExportOption
       const lang = node.attrs?.language ?? "";
       const code = (node.content ?? []).map((n) => escapeHtml(n.text ?? "")).join("");
       return `<pre><code${lang ? ` class="language-${lang}"` : ""}>${code}</code></pre>`;
+    }
+    case "mathBlock": {
+      const latex = (node.attrs?.latex as string) ?? "";
+      return `<figure class="equation" data-math-block="" data-latex="${escapeHtml(latex)}">${escapeHtml(latex)}</figure>`;
     }
     case "horizontalRule":
       return "<hr>";

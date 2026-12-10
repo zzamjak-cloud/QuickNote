@@ -10,6 +10,10 @@ import { MentionExtension } from "../../lib/tiptapExtensions/mention";
 import { extractMentionMemberIdsFromDoc } from "../../lib/comments/extractMentions";
 import type { JSONContent } from "@tiptap/react";
 import { MentionSearchModal } from "../editor/MentionSearchModal";
+import {
+  handleAtKeyForMentionModal,
+  type MentionModalRange,
+} from "../../lib/editor/mentionTrigger";
 
 type Props = {
   placeholder?: string;
@@ -42,10 +46,7 @@ export function CommentComposer({
   const clearOnSubmitRef = useRef(clearOnSubmit);
   clearOnSubmitRef.current = clearOnSubmit;
   const editorRef = useRef<import("@tiptap/react").Editor | null>(null);
-  const [mentionRange, setMentionRange] = useState<{
-    from: number;
-    to: number;
-  } | null>(null);
+  const [mentionRange, setMentionRange] = useState<MentionModalRange | null>(null);
   const mentionModalOpenRef = useRef(false);
   mentionModalOpenRef.current = mentionRange !== null;
 
@@ -68,21 +69,7 @@ export function CommentComposer({
         "data-placeholder": placeholder,
       },
       handleKeyDown: (view, event) => {
-        if (
-          event.key === "@" &&
-          !event.ctrlKey &&
-          !event.metaKey &&
-          !event.altKey
-        ) {
-          const { $from } = view.state.selection;
-          for (let d = $from.depth; d > 0; d--) {
-            if ($from.node(d).type.name === "codeBlock") return false;
-          }
-          event.preventDefault();
-          setMentionRange({
-            from: view.state.selection.from,
-            to: view.state.selection.to,
-          });
+        if (handleAtKeyForMentionModal(view, event, setMentionRange)) {
           return true;
         }
         // Shift+Enter: 줄바꿈 (HardBreak)

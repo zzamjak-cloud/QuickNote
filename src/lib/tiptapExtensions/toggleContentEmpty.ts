@@ -14,6 +14,8 @@ const NON_EMPTY_LEAF_TYPES = new Set([
   "pageLink",
   "lucideIcon",
   "dateInline",
+  "mathBlock",
+  "mathInline",
 ]);
 
 function normalizedPlainText(node: PMNode): string {

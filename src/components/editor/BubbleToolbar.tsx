@@ -11,6 +11,7 @@ import {
   Italic,
   Strikethrough,
   Code,
+  Sigma,
   Highlighter,
   Baseline,
   Link as LinkIcon,
@@ -570,6 +571,21 @@ export function BubbleToolbar({ editor, pageId }: Props) {
               title="인라인 코드"
             >
               <Code size={14} />
+            </ToolbarBtn>
+            <ToolbarBtn
+              onClick={() => {
+                const { from, to } = editor.state.selection;
+                const selectedLatex = editor.state.doc.textBetween(from, to, " ").trim();
+                hideToolbar();
+                editor
+                  .chain()
+                  .focus()
+                  .insertMathInline(selectedLatex, { openEditor: true })
+                  .run();
+              }}
+              title="인라인 수식 (Cmd/Ctrl+Shift+E)"
+            >
+              <Sigma size={14} />
             </ToolbarBtn>
             <ToolbarBtn
               active={editor.isActive("link")}

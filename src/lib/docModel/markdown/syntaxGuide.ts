@@ -24,7 +24,8 @@ export const QFM_SYNTAX_GUIDE = `QuickNote-flavored Markdown (QFM) / QuickNote �
 - Page mention / 페이지 멘션: <mention-page id="PAGE_ID">title</mention-page>
 - Member mention / 멤버 멘션: <mention-user id="MEMBER_ID">name</mention-user>
 - Database mention: <mention-database id="DB_ID">name</mention-database>; page link button: <page-link id="PAGE_ID">label</page-link>
-- Inline date / 날짜: <date value="2026-01-31"/> (YYYY-MM-DD required; missing value → dropped, malformed value → plain text); inline icon: <icon name="Star" color="#f59e0b"/>; button: <button label="Open" href="https://…"/>
+- Inline date / 날짜: <date value="2026-01-31"/> (YYYY-MM-DD required; missing value → dropped, malformed value → plain text); inline icon: <icon name="Star" color="#f59e0b"/>; button: <button label="Open" href="https://…"/>; inline math: <math latex="x^2"/>
+- Math block / 블록 수식 (one per line): <math-block latex="E = mc^2"/>
 - Database block / 데이터베이스: <database id="DB_ID" layout="inline|fullPage" view="table|board|…"/> (view settings are kept when the id matches an existing block)
 - Embeds / 임베드 (one per line): <bookmark href="https://…"/>, <youtube src="https://youtu.be/…"/>, <file src="…" name="a.pdf"/>, <image src="…" width="320" align="center" caption="…"/>
 - Opaque blocks / 보존 블록: <qn-block id="BLOCK_ID" type="flowchartBlock"/> stands for content that cannot be expressed in markdown (tabs, flowcharts, galleries, dropdown menus, merged-cell tables).

@@ -6,6 +6,12 @@ import type { JSONContent } from "@tiptap/react";
  */
 export function collectNodeText(node: JSONContent): string {
   if (typeof node.text === "string") return node.text;
+  if (
+    (node.type === "mathBlock" || node.type === "mathInline") &&
+    typeof node.attrs?.latex === "string"
+  ) {
+    return node.attrs.latex;
+  }
   if (!node.content?.length) return "";
   return node.content.map(collectNodeText).join("");
 }

@@ -119,7 +119,9 @@ function textOfNode(node: JSONContent | undefined): string {
       ? node.attrs.label
       : typeof node.attrs?.title === "string"
         ? node.attrs.title
-        : "";
+        : typeof node.attrs?.latex === "string"
+          ? node.attrs.latex
+          : "";
   const contentText = Array.isArray(node.content)
     ? node.content.map(textOfNode).join("")
     : "";
@@ -141,6 +143,7 @@ function collectDocLines(doc: unknown): string[] {
         node.type === "callout" ||
         node.type === "toggleHeader" ||
         node.type === "codeBlock" ||
+        node.type === "mathBlock" ||
         node.type === "databaseBlock" ||
         node.type === "image" ||
         node.type === "youtube" ||
@@ -158,6 +161,8 @@ function collectDocLines(doc: unknown): string[] {
               ? "유튜브 블록"
               : node.type === "fileBlock"
                 ? "파일 블록"
+                : node.type === "mathBlock"
+                  ? "수식 블록"
                 : node.type === "buttonBlock"
                   ? "버튼 블록"
                   : "빈 블록");

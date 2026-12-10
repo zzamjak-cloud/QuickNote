@@ -109,6 +109,10 @@ function nodeToMd(node: JSONContent, depth = 0): string {
       const code = (node.content ?? []).map((n) => n.text ?? "").join("");
       return "```" + lang + "\n" + code + "\n```\n";
     }
+    case "mathBlock": {
+      const latex = ((node.attrs?.latex as string) ?? "").trim();
+      return latex ? `$$\n${latex}\n$$\n` : "";
+    }
     case "horizontalRule":
       return "---\n";
     case "image":
@@ -129,6 +133,10 @@ function nodeToMd(node: JSONContent, depth = 0): string {
 
 // 인라인 노드를 마크다운으로 변환
 function inlineToMd(node: JSONContent): string {
+  if (node.type === "mathInline") {
+    const latex = ((node.attrs?.latex as string) ?? "").trim();
+    return latex ? `$${latex}$` : "";
+  }
   const text = node.text ?? "";
   if (!text) return "";
   const marks = node.marks ?? [];
