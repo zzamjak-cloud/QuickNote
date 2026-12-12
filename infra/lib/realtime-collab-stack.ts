@@ -113,7 +113,7 @@ export class QuicknoteRealtimeCollabStack extends cdk.Stack {
       new nodejs.NodejsFunction(this, name, {
         entry: path.join(__dirname, "..", "lambda", "realtime", entry),
         handler: "handler",
-        runtime: lambda.Runtime.NODEJS_22_X,
+        runtime: lambda.Runtime.NODEJS_24_X,
         timeout: cdk.Duration.seconds(15),
         memorySize: 256,
         logRetention: logs.RetentionDays.ONE_MONTH,
