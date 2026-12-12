@@ -1,6 +1,6 @@
 import { createEvent, fireEvent, render, screen } from "@testing-library/react";
 import { forwardRef, useImperativeHandle, useRef, type ReactNode } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ANNUAL_LEAVE_COLOR, DEFAULT_SCHEDULE_COLOR, COLOR_PRESETS } from "../../../lib/scheduler/colors";
 import { useMemberStore } from "../../../store/memberStore";
 import { useOrganizationStore } from "../../../store/organizationStore";
@@ -72,6 +72,9 @@ describe("ScheduleCard context menu", () => {
   const updateSchedule = vi.fn(() => Promise.resolve(schedule));
 
   beforeEach(() => {
+    // 픽스처 일정(2026-12-01~03)이 "지난 일정"(회색)으로 바뀌지 않도록 시계를 일정 시작 전으로 고정한다.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-15T00:00:00.000Z"));
     updateSchedule.mockClear();
     useSchedulerStore.setState({
       schedules: [schedule],
@@ -84,6 +87,10 @@ describe("ScheduleCard context menu", () => {
     useTeamStore.setState({ teams: [], cacheWorkspaceId: "workspace-1" });
     useSchedulerViewStore.setState({ zoomLevel: 1 });
     usePageStore.setState({ pages: {}, activePageId: null, cacheWorkspaceId: "workspace-1" });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it("includes default schedule and annual leave colors in color presets", () => {
